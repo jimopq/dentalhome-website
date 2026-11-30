@@ -91,7 +91,8 @@ function renderBody(src) {
 const KNOW = ARTICLES.filter(a => a.kind === "knowledge");
 const NEWS = ARTICLES.filter(a => a.kind === "news");
 const KNOW_CATS = ["矯正知識", "牙齒衛教", "醫師專欄", "矯正案例分享"];
-const NEWS_CATS = ["訊息動態", "門診公告"];
+/* 分類與順序照舊站 /zh-tw/news 的 list-1 / list-2 / list-4 */
+const NEWS_CATS = ["訊息動態", "門診公告", "醫師證書"];
 const artUrl = a => `article-${a.slug}.html`;
 const fmtDate = d => d ? d.replace(/-/g, ".") : "";
 
@@ -260,6 +261,7 @@ const footer = () => `<footer class="footer">
         <ul class="footer__links">
           <li><a href="news-updates.html">訊息動態</a></li>
           <li><a href="news-notice.html">門診公告</a></li>
+          <li><a href="news-cert.html">醫師證書</a></li>
         </ul>
         <p class="footer__title" style="margin-top:var(--sp-5)">關於文心</p>
         <ul class="footer__links">
@@ -1796,7 +1798,8 @@ function pager(base, page, total) {
    這樣每一頁都能被搜尋引擎單獨索引，也不必一次載入全部卡片。 */
 const CAT_SLUG = {
   "醫師專欄": "column", "矯正案例分享": "cases", "矯正知識": "ortho",
-  "牙齒衛教": "care", "訊息動態": "updates", "門診公告": "notice"
+  "牙齒衛教": "care", "訊息動態": "updates", "門診公告": "notice",
+  "醫師證書": "cert"
 };
 
 function buildIndex(cfg) {
