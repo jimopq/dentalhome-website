@@ -1841,6 +1841,7 @@ const CAT_SLUG = {
 
 function buildIndex(cfg) {
   const { base, items, title, h1, lede, eyebrow, cats, hubBase, catName, bannerKey } = cfg;
+  const unit = cfg.unit || "篇";   /* 文章是「篇」，消息是「則」 */
   const total = Math.max(1, Math.ceil(items.length / PER_PAGE));
 
   for (let page = 1; page <= total; page++) {
@@ -1851,7 +1852,7 @@ function buildIndex(cfg) {
       : [C.home, { name: title, url: `${base}.html` }];
 
     const chips = cats ? `<div class="chips" data-reveal style="margin-bottom:var(--sp-7)">
-      <a class="chip${catName ? "" : " chip--brand"}" href="${hubBase}.html">全部 ${cfg.allCount} 篇</a>
+      <a class="chip${catName ? "" : " chip--brand"}" href="${hubBase}.html">全部 ${cfg.allCount} ${unit}</a>
       ${cats.map(c => `<a class="chip${catName === c.name ? " chip--brand" : ""}" href="${c.url}">${c.name}（${c.n}）</a>`).join("")}
     </div>` : "";
 
@@ -1927,7 +1928,7 @@ const NEWS_CHIPS = NEWS_CATS.map(c => ({
 }));
 
 buildIndex({
-  base: "news", hubBase: "news", items: NEWS, allCount: NEWS.length,
+  base: "news", hubBase: "news", items: NEWS, allCount: NEWS.length, unit: "則",
   title: "最新消息", h1: "診所公告與訊息",
   lede: "連假與國定假日的門診異動、診所訊息都會公布在這裡。",
   eyebrow: "最新消息", cats: NEWS_CHIPS, bannerKey: "news.html",
@@ -1941,7 +1942,7 @@ NEWS_CATS.forEach(c => {
   const items = NEWS.filter(a => a.cat === c);
   if (!items.length) return;
   buildIndex({
-    base: `news-${CAT_SLUG[c]}`, hubBase: "news", items, allCount: NEWS.length,
+    base: `news-${CAT_SLUG[c]}`, hubBase: "news", items, allCount: NEWS.length, unit: "則",
     title: "最新消息", catName: c, h1: c,
     lede: `${c}共 ${items.length} 則。`, eyebrow: "最新消息",
     cats: NEWS_CHIPS, bannerKey: "news.html",
