@@ -13,7 +13,7 @@
    "key": "years",
    "label": "深耕台南在地",
    "value": "20",
-   "unit": "年"
+   "unit": "+年"
   },
   {
    "key": "visits",
@@ -25,7 +25,7 @@
    "key": "reviews",
    "label": "Google 真實好評",
    "value": "780",
-   "unit": "則"
+   "unit": "+則"
   }
  ],
  "instagram": "https://www.instagram.com/venshinvenshin/"
