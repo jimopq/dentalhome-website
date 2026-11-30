@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:wght@600;700;900&family=Montserrat:wght@500;600;700&family=Roboto:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=f6c4bd3e95">
+<link rel="stylesheet" href="assets/css/style.css?v=0ad1854964">
 <link rel="preload" as="image" href="assets/img/hero-family.jpg" fetchpriority="high">
 <link rel="icon" href="assets/img/favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -331,41 +331,54 @@
     </div>
   </section>
 
-  <!-- ============================ 最新消息 ============================ -->
-  <section class="section section--tight">
+  <!-- ====================== Latest news（照舊站首頁輪播）======================
+       舊站 .i-news：置中襯線橘色標題、一排卡片（圖／英文日期／兩行標題）、
+       底下圓點。桌機一次三張，平板兩張，手機一張多一點。
+       取材也照舊站：最新消息加矯正知識，舊站的「最新消息」本來就含這兩類。 -->
+  <section class="lnews">
     <div class="shell">
-      <div class="section-head section-head--row" data-reveal>
-        <div>
-          <p class="eyebrow">最新消息</p>
-          <h2>診所公告與近期訊息</h2>
+      <h2 class="lnews__title">Latest news</h2>
+      <div class="lnews__wrap" data-lnews>
+        <div class="lnews__track" data-lnews-track><a class="lslide" href="article-clear-aligner-attachments-guide.html" data-v="0">
+        <div class="lslide__pic"><img src="assets/img/articles/b-fa902fcd96f8.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
+        <div class="lslide__body">
+          <p class="lslide__day">October 19, 2026</p>
+          <h3 class="lslide__ti">隱形矯正附件是什麼？會掉嗎、會痛嗎、影響美觀嗎？</h3>
         </div>
-        <a class="btn btn--ghost btn--sm" href="news.html">看全部消息</a>
+      </a><a class="lslide" href="article-p71.html" data-v="1">
+        <div class="lslide__pic"><img src="assets/img/articles/b-8f875f67595d.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
+        <div class="lslide__body">
+          <p class="lslide__day">October 14, 2026</p>
+          <h3 class="lslide__ti">光復紀念日補假門診公告</h3>
+        </div>
+      </a><a class="lslide" href="article-adult-orthodontic-examination-before-treatment.html" data-v="2">
+        <div class="lslide__pic"><img src="assets/img/articles/b-9da92b808fd3.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
+        <div class="lslide__body">
+          <p class="lslide__day">October 12, 2026</p>
+          <h3 class="lslide__ti">成人牙齒矯正前要做哪些檢查？蛀牙、牙周病、缺牙可以直接矯正嗎？</h3>
+        </div>
+      </a><a class="lslide" href="article-p69.html" data-v="3">
+        <div class="lslide__pic"><img src="assets/img/articles/b-1e452d236e56.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
+        <div class="lslide__body">
+          <p class="lslide__day">October 1, 2026</p>
+          <h3 class="lslide__ti">雙十節門診公告</h3>
+        </div>
+      </a><a class="lslide" href="article-p68.html" data-v="0">
+        <div class="lslide__pic"><img src="assets/img/articles/b-4b6fa3525fd5.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
+        <div class="lslide__body">
+          <p class="lslide__day">September 29, 2026</p>
+          <h3 class="lslide__ti">員工旅遊休診公告</h3>
+        </div>
+      </a><a class="lslide" href="article-clear-aligner-cleaning-care.html" data-v="1">
+        <div class="lslide__pic"><img src="assets/img/articles/b-b44546c8bc32.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
+        <div class="lslide__body">
+          <p class="lslide__day">September 21, 2026</p>
+          <h3 class="lslide__ti">透明牙套怎麼清潔？隱形牙套喝咖啡、變黃處理重點</h3>
+        </div>
+      </a></div>
+        <div class="lnews__dots" data-lnews-dots aria-label="最新消息輪播"></div>
       </div>
-      <div class="artgrid"><a class="artcard" href="article-p71.html" data-cat="門診公告">
-      <div class="artcard__media"><img src="assets/img/articles/b-8f875f67595d.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
-      <div class="artcard__body">
-        <div class="artcard__meta"><span class="chip chip--brand">門診公告</span><time datetime="2026-10-14">2026.10.14</time></div>
-        <h3>光復紀念日補假門診公告</h3>
-        
-        <span class="link-arrow">閱讀全文<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </div>
-    </a><a class="artcard" href="article-p69.html" data-cat="門診公告">
-      <div class="artcard__media"><img src="assets/img/articles/b-1e452d236e56.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
-      <div class="artcard__body">
-        <div class="artcard__meta"><span class="chip chip--brand">門診公告</span><time datetime="2026-10-01">2026.10.01</time></div>
-        <h3>雙十節門診公告</h3>
-        
-        <span class="link-arrow">閱讀全文<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </div>
-    </a><a class="artcard" href="article-p68.html" data-cat="門診公告">
-      <div class="artcard__media"><img src="assets/img/articles/b-4b6fa3525fd5.jpg" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>
-      <div class="artcard__body">
-        <div class="artcard__meta"><span class="chip chip--brand">門診公告</span><time datetime="2026-09-29">2026.09.29</time></div>
-        <h3>員工旅遊休診公告</h3>
-        
-        <span class="link-arrow">閱讀全文<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </div>
-    </a></div>
+      <p class="lnews__more"><a class="btn btn--ghost btn--sm" href="news.html">看全部消息</a></p>
     </div>
   </section>
 
@@ -639,7 +652,7 @@
   <span class="line-fab__text">線上諮詢</span>
 </a>
 
-<script src="assets/js/main.js?v=f6c4bd3e95" defer></script>
+<script src="assets/js/main.js?v=0ad1854964" defer></script>
 
 </body>
 </html>

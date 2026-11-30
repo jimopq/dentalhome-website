@@ -42,11 +42,19 @@
     var names = ["早診 09:00–12:00", "午診 15:00–17:30", "晚診 18:10–21:00"];
 
     blocks.forEach(function (block, i) {
+      var start = block[0];
+      // Third value is the last bookable slot. Without one, stop half an
+      // hour before closing, which is what the first two sessions do.
+      var last = block.length > 2 ? block[2] : block[1] - 0.5;
       var times = [];
-      for (var h = block[0]; h < block[1]; h += 0.5) {
+      var h = start;
+      while (h <= last + 1e-9) {
         // Need at least two hours' notice for a same-day slot
-        if (sameDay && h < nowH + 2) continue;
-        times.push(h);
+        if (!(sameDay && h < nowH + 2)) times.push(h);
+        // The evening session opens at 18:10; after that first slot the
+        // rest sit on the half hour rather than trailing :10 and :40.
+        var snapped = Math.ceil(h * 2) / 2;
+        h = snapped > h ? snapped : h + 0.5;
       }
       if (times.length) groups.push({ name: names[i] || "診次", times: times });
     });

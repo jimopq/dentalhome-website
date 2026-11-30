@@ -91,10 +91,19 @@ function renderBody(src) {
 const KNOW = ARTICLES.filter(a => a.kind === "knowledge");
 const NEWS = ARTICLES.filter(a => a.kind === "news");
 const KNOW_CATS = ["矯正知識", "牙齒衛教", "醫師專欄", "矯正案例分享"];
+/* 首頁 Latest news 輪播：舊站是最新消息與矯正知識混在一起，依日期排 */
+const LATEST = ARTICLES.filter(a => a.kind === "news" || a.cat === "矯正知識").slice(0, 6);
 /* 分類與順序照舊站 /zh-tw/news 的 list-1 / list-2 / list-4 */
 const NEWS_CATS = ["訊息動態", "門診公告", "醫師證書"];
 const artUrl = a => `article-${a.slug}.html`;
 const fmtDate = d => d ? d.replace(/-/g, ".") : "";
+/* 舊站首頁輪播的日期是英文長格式 November 16, 2026，照抄 */
+const MONTHS_EN = ["January","February","March","April","May","June",
+                   "July","August","September","October","November","December"];
+const fmtDateEn = d => {
+  const m = (d || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${MONTHS_EN[+m[2] - 1]} ${+m[3]}, ${m[1]}` : fmtDate(d);
+};
 
 /* 診所數據（年數、服務人次、好評數）一律用 key 取，不靠 stats 陣列的順序，
    後台調換順序或新增一筆也不會錯位。statPlain 去掉千分位，
@@ -481,9 +490,20 @@ const ctaBand = (heading, text) => `<section class="cta-band">
 /* ---------------------------------------------------------------- banner
    每個分頁都以滿版 banner 開場；白色漸層讓照片不壓暗版面，維持橘白。 */
 const FOCUS = { right: " banner--right", left: " banner--left", center: "" };
-const BANNERS = Object.fromEntries(BANNERCFG.pages.map(p => [
-  p.page, [p.image.replace(/^assets\/img\//, ""), FOCUS[p.focus] || "", p.alt]
-]));
+/* focus 可以寫 left／right／center，也可以直接寫 CSS object-position
+   （例如 "50% 64%"），讓後台自己微調照片露出哪一塊，不必改程式。
+   只接受數字、%、px 與方位關鍵字，避免把任意字串塞進 style 屬性。 */
+function bannerFocus(f) {
+  const k = String(f || "center").trim();
+  if (k in FOCUS) return { cls: FOCUS[k], style: "" };
+  return /^[\w%.\s-]{1,32}$/.test(k)
+    ? { cls: "", style: ` style="object-position:${k}"` }
+    : { cls: "", style: "" };
+}
+const BANNERS = Object.fromEntries(BANNERCFG.pages.map(p => {
+  const f = bannerFocus(p.focus);
+  return [p.page, [p.image.replace(/^assets\/img\//, ""), f.cls, p.alt, f.style]];
+}));
 
 function pageHead(eyebrow, h1, lede, crumbs, slug) {
   const items = crumbs.map((c, i) =>
@@ -493,7 +513,7 @@ function pageHead(eyebrow, h1, lede, crumbs, slug) {
   ).join("");
   const bn = BANNERS[slug];
   const banner = bn
-    ? `<section class="banner${bn[1]}"><img src="assets/img/${bn[0]}" width="1920" height="800" alt="${bn[2]}"></section>`
+    ? `<section class="banner${bn[1]}"><img src="assets/img/${bn[0]}" width="1920" height="800" alt="${bn[2]}"${bn[3]}></section>`
     : `<section class="banner banner--brand" aria-hidden="true"></section>`;
   return `${banner}
 
@@ -679,17 +699,18 @@ pages.push({
     </div>
   </section>
 
-  <!-- ============================ 最新消息 ============================ -->
-  <section class="section section--tight">
+  <!-- ====================== Latest news（照舊站首頁輪播）======================
+       舊站 .i-news：置中襯線橘色標題、一排卡片（圖／英文日期／兩行標題）、
+       底下圓點。桌機一次三張，平板兩張，手機一張多一點。
+       取材也照舊站：最新消息加矯正知識，舊站的「最新消息」本來就含這兩類。 -->
+  <section class="lnews">
     <div class="shell">
-      <div class="section-head section-head--row" data-reveal>
-        <div>
-          <p class="eyebrow">最新消息</p>
-          <h2>診所公告與近期訊息</h2>
-        </div>
-        <a class="btn btn--ghost btn--sm" href="news.html">看全部消息</a>
+      <h2 class="lnews__title">Latest news</h2>
+      <div class="lnews__wrap" data-lnews>
+        <div class="lnews__track" data-lnews-track>${LATEST.map(newsSlide).join("")}</div>
+        <div class="lnews__dots" data-lnews-dots aria-label="最新消息輪播"></div>
       </div>
-      <div class="artgrid">${NEWS.slice(0, 3).map((a, i) => artCard(a, i, { desc: false })).join("")}</div>
+      <p class="lnews__more"><a class="btn btn--ghost btn--sm" href="news.html">看全部消息</a></p>
     </div>
   </section>
 
@@ -1748,6 +1769,22 @@ pages.push({
 
 
 /* ---------------------------------------------------------------- 衛教文章 */
+/* 首頁 Latest news 輪播的一張卡片。
+   舊站 i-news 的卡片只有圖、日期、兩行標題，沒有分類標籤也沒有摘要。 */
+function newsSlide(a, i) {
+  const hit = a.body.match(/src="(assets\/img\/articles\/[^"]+)"/);
+  const media = hit
+    ? `<img src="${hit[1]}" width="1000" height="625" loading="lazy" decoding="async" alt="">`
+    : `<img class="lslide__blank" src="assets/img/logo.png" width="340" height="140" loading="lazy" decoding="async" alt="" aria-hidden="true">`;
+  return `<a class="lslide" href="${artUrl(a)}" data-v="${i % 4}">
+        <div class="lslide__pic">${media}</div>
+        <div class="lslide__body">
+          <p class="lslide__day">${fmtDateEn(a.date)}</p>
+          <h3 class="lslide__ti">${a.title}</h3>
+        </div>
+      </a>`;
+}
+
 function artCard(a, i, opt) {
   const showDesc = !opt || opt.desc !== false;
   const hit = a.body.match(/src="(assets\/img\/articles\/[^"]+)"/);

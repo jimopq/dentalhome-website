@@ -28,16 +28,16 @@
   {
    "page": "service-invisalign.html",
    "label": "隱適美隱形矯正",
-   "image": "assets/img/baby.jpg",
-   "focus": "left",
-   "alt": "孩子依偎著媽媽露出笑容"
+   "image": "assets/img/baby-clean.jpg",
+   "focus": "center",
+   "alt": "兩個孩子臉貼著臉開心微笑"
   },
   {
    "page": "service-orthodontics.html",
    "label": "齒顎矯正",
-   "image": "assets/img/teen.jpg",
-   "focus": "right",
-   "alt": "青少女露齒微笑"
+   "image": "assets/img/teen-clean.jpg",
+   "focus": "center",
+   "alt": "女孩露齒微笑"
   },
   {
    "page": "service-implant.html",

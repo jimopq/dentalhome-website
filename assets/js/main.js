@@ -333,12 +333,14 @@
     // Transcribed from the clinic's own 門診表:
     // 早 09:00–12:00 / 午 15:00–17:30 / 晚 18:10–21:00
     // 週六僅早診，週日與國定例假日休診。
+    // 第三個數字是「最後一個可預約時段」，沒寫就是收診前半小時。
+    // 晚診收到 21:00，但最晚只收 19:30 的診。
     0: [],
-    1: [[9, 12], [15, 17.5], [18 + 10 / 60, 21]],
-    2: [[9, 12], [15, 17.5], [18 + 10 / 60, 21]],
-    3: [[9, 12], [15, 17.5], [18 + 10 / 60, 21]],
-    4: [[9, 12], [15, 17.5], [18 + 10 / 60, 21]],
-    5: [[9, 12], [15, 17.5], [18 + 10 / 60, 21]],
+    1: [[9, 12], [15, 17.5], [18 + 10 / 60, 21, 19.5]],
+    2: [[9, 12], [15, 17.5], [18 + 10 / 60, 21, 19.5]],
+    3: [[9, 12], [15, 17.5], [18 + 10 / 60, 21, 19.5]],
+    4: [[9, 12], [15, 17.5], [18 + 10 / 60, 21, 19.5]],
+    5: [[9, 12], [15, 17.5], [18 + 10 / 60, 21, 19.5]],
     6: [[9, 12]]
   };
 
@@ -404,6 +406,67 @@
       document.hidden ? stop() : start();
     });
     start();
+  })();
+
+  /* ==================================================================
+     Latest news carousel — scroll-snap track plus dots, like the old site.
+     Without JS it stays a swipeable row, so nothing is lost.
+     ================================================================== */
+  (function () {
+    var wrap = document.querySelector("[data-lnews]");
+    if (!wrap) return;
+    var track = wrap.querySelector("[data-lnews-track]");
+    var dotWrap = wrap.querySelector("[data-lnews-dots]");
+    var slides = Array.prototype.slice.call(track.children);
+    if (!track || !dotWrap || slides.length < 2) return;
+
+    // One dot per scroll position, not per card: with three cards in view
+    // the last two can never sit at the start, so those dots would be dead.
+    function pages() {
+      var per = Math.max(1, Math.round(track.clientWidth / (slides[0].offsetWidth + 16)));
+      return Math.max(1, slides.length - per + 1);
+    }
+
+    var dots = [];
+    function buildDots() {
+      var n = pages();
+      if (dots.length === n) return;
+      dotWrap.innerHTML = "";
+      dots = [];
+      for (var i = 0; i < n; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "第 " + (i + 1) + " 組消息");
+        (function (idx) {
+          b.addEventListener("click", function () {
+            track.scrollTo({ left: slides[idx].offsetLeft - slides[0].offsetLeft,
+                             behavior: reduceMotion.matches ? "auto" : "smooth" });
+          });
+        })(i);
+        dotWrap.appendChild(b);
+        dots.push(b);
+      }
+      sync();
+    }
+
+    function sync() {
+      if (!dots.length) return;
+      var x = track.scrollLeft;
+      var best = 0, bd = Infinity;
+      for (var i = 0; i < dots.length; i++) {
+        var d = Math.abs((slides[i].offsetLeft - slides[0].offsetLeft) - x);
+        if (d < bd) { bd = d; best = i; }
+      }
+      dots.forEach(function (b, i) { b.setAttribute("aria-current", i === best ? "true" : "false"); });
+    }
+
+    var t;
+    track.addEventListener("scroll", function () {
+      clearTimeout(t);
+      t = setTimeout(sync, 80);
+    }, { passive: true });
+    addEventListener("resize", function () { clearTimeout(t); t = setTimeout(buildDots, 150); });
+    buildDots();
   })();
 
   /* ==================================================================
