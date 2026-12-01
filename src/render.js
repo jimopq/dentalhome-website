@@ -95,13 +95,13 @@ function renderBody(src) {
 
 const KNOW = ARTICLES.filter(a => a.kind === "knowledge");
 const NEWS = ARTICLES.filter(a => a.kind === "news");
-const KNOW_CATS = ["矯正知識", "牙齒衛教", "醫師專欄", "矯正案例分享"];
+const KNOW_CATS = ["矯正知識", "牙齒衛教", "中華日報醫師專欄", "矯正案例分享"];
 /* 首頁 Latest news 輪播：舊站是最新消息與矯正知識混在一起，依日期排 */
 const LATEST = ARTICLES.filter(a => a.kind === "news" || a.cat === "矯正知識").slice(0, 6);
 /* 分類與順序照舊站 /zh-tw/news 的 list-1 / list-2 / list-4 */
 const NEWS_CATS = ["訊息動態", "門診公告", "醫師證書"];
 const CAT_SLUG = {
-  "醫師專欄": "column", "矯正案例分享": "cases", "矯正知識": "ortho",
+  "中華日報醫師專欄": "column", "矯正案例分享": "cases", "矯正知識": "ortho",
   "牙齒衛教": "care", "訊息動態": "updates", "門診公告": "notice",
   "醫師證書": "cert"
 };
@@ -473,8 +473,13 @@ function schedCarousel() {
 }
 
 function statsHTML() {
-  return CLINIC.stats.map(x =>
-    `<div><dt>${x.label}</dt><dd>${x.value}<span>${x.unit}</span></dd></div>`).join("");
+  return CLINIC.stats.map(x => {
+    /* 單位開頭的 + 要跟數字一樣大，後面的「年」「則」才縮小 */
+    const m = String(x.unit || "").match(/^([+＋]?)([\s\S]*)$/);
+    const plus = m[1], rest = m[2];
+    return `<div><dt>${x.label}</dt><dd>${x.value}${plus}`
+      + (rest ? `<span>${rest}</span>` : "") + `</dd></div>`;
+  }).join("");
 }
 
 function doctorsHTML() { return DOCTORS.map((d, i) => doctorCard(d, i)).join(""); }
@@ -1485,9 +1490,9 @@ const faqGroups = [
     title: "第一次看診",
     items: [
       { q: "初診需要帶什麼？", a: "<p>請攜帶健保卡。若有慢性病用藥、過去的 X 光片或其他診所的病歷資料，也歡迎一併帶來，有助於醫師判斷。建議提早 5 到 10 分鐘到櫃檯填寫基本資料與病史表。</p>" },
-      { q: "第一次看診大概要多久？", a: "<p>初診通常包含口內檢查、必要的 X 光攝影與醫師說明，整體約 30 至 50 分鐘。如果是矯正或植牙諮詢，因為需要較完整的影像與討論，時間會再長一些，建議預留一小時。</p>" },
+      { q: "第一次看診大概要多久？", a: "<p>初診通常包含口內檢查、必要的 X 光攝影與醫師說明，整體約 20 至 40 分鐘。如果是矯正或植牙諮詢，因為需要較完整的影像與討論，時間會再長一些，建議預留一小時。</p>" },
       { q: "我很怕看牙，可以先說嗎？", a: "<p>非常歡迎，而且請一定要說。預約時或到診時告訴我們，醫師會調整看診的節奏、增加說明與確認的次數，必要時也可以分次進行，不一次做完。過去有不好的看牙經驗，也請直接告訴我們是哪個環節讓你不舒服。</p>" },
-      { q: "有健保給付嗎？", a: "<p>一般檢查、洗牙、蛀牙填補、根管治療、拔牙與牙周基本治療等項目多屬健保給付範圍。矯正、植牙、全瓷冠、陶瓷貼片與牙齒美白等則屬自費項目。實際給付範圍依健保署規定，櫃檯會在治療前向你說明。</p>" }
+      { q: "有健保給付嗎？", a: "<p>一般檢查、洗牙、蛀牙填補、根管治療、拔牙與牙周基本治療等項目多屬健保給付範圍。矯正、植牙、全瓷冠、陶瓷貼片與牙齒美白等則屬自費項目。實際給付範圍依健保署規定，專業人員會在治療前向你說明。</p>" }
     ]
   },
   {

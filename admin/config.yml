@@ -31,7 +31,7 @@ collections:
     view_filters:
       - { label: 牙齒知識, field: kind, pattern: knowledge }
       - { label: 最新消息, field: kind, pattern: news }
-      - { label: 醫師專欄, field: cat, pattern: 醫師專欄 }
+      - { label: 中華日報醫師專欄, field: cat, pattern: 中華日報醫師專欄 }
       - { label: 矯正案例分享, field: cat, pattern: 矯正案例分享 }
       - { label: 矯正知識, field: cat, pattern: 矯正知識 }
       - { label: 牙齒衛教, field: cat, pattern: 牙齒衛教 }
@@ -50,8 +50,8 @@ collections:
       - name: cat
         label: 分類
         widget: select
-        options: [醫師專欄, 矯正案例分享, 矯正知識, 牙齒衛教, 訊息動態, 門診公告]
-        default: 醫師專欄
+        options: [中華日報醫師專欄, 矯正案例分享, 矯正知識, 牙齒衛教, 訊息動態, 門診公告, 醫師證書]
+        default: 中華日報醫師專欄
         hint: 「訊息動態」與「門診公告」請搭配上面選「最新消息」
       - name: desc
         label: 搜尋結果摘要

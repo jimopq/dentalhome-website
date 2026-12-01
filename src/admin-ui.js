@@ -203,10 +203,10 @@ async function articlesPanel() {
     '</tbody></table></div>';
 }
 
-const CATS = ["醫師專欄","矯正案例分享","矯正知識","牙齒衛教","訊息動態","門診公告"];
+const CATS = ["中華日報醫師專欄","矯正案例分享","矯正知識","牙齒衛教","訊息動態","門診公告","醫師證書"];
 async function editArticle(slug) {
   const a = slug ? (await api("/api/articles/" + encodeURIComponent(slug))).item
-                 : { slug:"", kind:"knowledge", cat:"醫師專欄", title:"", seo_title:"", description:"",
+                 : { slug:"", kind:"knowledge", cat:"中華日報醫師專欄", title:"", seo_title:"", description:"",
                      date:new Date().toISOString().slice(0,10), body:"", old_path:"", published:1 };
   $("#panel").innerHTML =
     '<div class="card"><div class="row"><h2>' + (slug ? "編輯文章" : "新增文章") + '</h2><span class="sp"></span>' +
