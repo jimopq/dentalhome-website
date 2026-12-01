@@ -133,6 +133,9 @@ const stat = k => (CLINIC.stats || []).find(x => x.key === k)
   || (CLINIC.stats || [])[STAT_ORDER.indexOf(k)] || {};
 const statVal   = k => String(stat(k).value || "");
 const statPlain = k => statVal(k).replace(/,/g, "");
+/* 單位開頭的加號單獨取出來。「關於文心」把它夾在數字和「年」中間，
+   首頁信任列直接接在數字後面，兩邊都從 clinic.json 的 unit 來，不會各寫各的。 */
+const statPlus  = k => (String(stat(k).unit || "").match(/^[+＋]/) || [""])[0];
 
 /* 後台填的 SEO 標題／描述裡可以寫 {{tel}}、{{address}}、{{visits}} 這種變數，
    產生頁面時才代入，同一個事實就只有一份來源。
@@ -927,12 +930,12 @@ ${pageHead("關於文心", "從「心」出發，深耕台南 " + statVal("years
     <div class="vs-cols__list">
       <div class="vs-col">
         <img src="assets/img/vs-icon-years.png" width="120" height="120" loading="lazy" alt="">
-        <h4 class="vs-col__title">深耕在地${statPlain("years")}年</h4>
+        <h4 class="vs-col__title">深耕在地${statPlain("years")}${statPlus("years")}年</h4>
         <span class="vs-col__txt">始終不變的用心與細心，<br>溫馨守護，成為大家的好厝邊。</span>
       </div>
       <div class="vs-col">
         <img src="assets/img/vs-icon-visits.png" width="120" height="120" loading="lazy" alt="">
-        <h4 class="vs-col__title">服務人次 ${statPlain("visits")}+</h4>
+        <h4 class="vs-col__title">服務人次 ${statPlain("visits")}${statPlus("visits")}</h4>
         <span class="vs-col__txt">透過區域型服務，<br>提供在地居民最即時的牙齒治療。</span>
       </div>
       <div class="vs-col">
