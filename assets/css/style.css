@@ -1576,3 +1576,16 @@ body:has(.dock.is-up) { padding-bottom: 0; }
   .lnews__track { grid-auto-columns: calc((100% - var(--sp-4) * 2) / 3); }
   .lslide__ti { font-size: 20px; line-height: 30px; }
 }
+
+/* ── 聯絡頁：附近收費停車場 ─────────────────────────────── */
+.parking { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-6); background: var(--surface); }
+.parking__title { font-size: var(--step-1); margin-bottom: var(--sp-4); }
+.parking__list { list-style: none; display: grid; gap: var(--sp-4); }
+@media (min-width: 760px) { .parking__list { grid-template-columns: 1fr 1fr; gap: var(--sp-5); } }
+.parking__item { padding-left: var(--sp-4); border-left: 3px solid var(--brand); }
+.parking__name a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--brand-deep); }
+.parking__name a:hover { text-decoration: underline; }
+.parking__name svg { width: 1em; height: 1em; }
+.parking__addr { margin-top: 2px; font-size: 0.9375rem; }
+.parking__note { margin-top: 2px; font-size: 0.875rem; color: var(--ink-3); }
+.parking__fine { margin-top: var(--sp-5); font-size: 0.8125rem; color: var(--ink-3); }

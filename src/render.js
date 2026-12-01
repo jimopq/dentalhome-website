@@ -21,6 +21,8 @@ const TEL_TEXT = CLINIC.tel;
 const LINE = CLINIC.line;
 const FB = CLINIC.facebook;
 const ADDR_Q = encodeURIComponent(CLINIC.address);
+/* 附近收費停車場，後台可改。沒填就整個區塊不出現 */
+const PARKING = Array.isArray(CLINIC.parking) ? CLINIC.parking.filter(x => x && x.name) : [];
 
 /* Google 的結構化資料要分段地址，但後台只填一行「台南市南區大同路二段166號」。
    在這裡拆，而不是另外叫診所填三個欄位 —— 兩份地址遲早會對不起來。
@@ -1635,7 +1637,7 @@ ${pageHead("聯絡我們", "台南市南區大同路二段 166 號", "位於大�
       <div class="card" data-reveal>
         <span class="card__icon">${ico.car}</span>
         <h3 style="font-size:var(--step-2)">開車</h3>
-        <p>診所位於大同路二段上，沿大同路行駛即可抵達。周邊設有路邊停車格，鄰近亦有收費停車場。若停車位不易尋找，可先來電詢問櫃檯當日的建議停車地點。</p>
+        <p>診所位於大同路二段上，沿大同路行駛即可抵達。周邊設有路邊停車格，鄰近的收費停車場見下方清單。若停車位不易尋找，可先來電詢問櫃檯當日的建議停車地點。</p>
       </div>
       <div class="card" data-reveal data-reveal-delay="70">
         <span class="card__icon">${ico.pin}</span>
@@ -1647,7 +1649,20 @@ ${pageHead("聯絡我們", "台南市南區大同路二段 166 號", "位於大�
         <h3 style="font-size:var(--step-2)">大眾運輸</h3>
         <p>自台南火車站搭乘行經大同路的市區公車，於鄰近站牌下車後步行即可抵達。建議出發前以 Google 地圖查詢即時班次與下車站點。</p>
       </div>
-    </div>
+    </div>${PARKING.length ? `
+    <div class="parking mt-7" data-reveal>
+      <h3 class="parking__title">附近收費停車場</h3>
+      <ul class="parking__list">${PARKING.map(x => `
+        <li class="parking__item">
+          <p class="parking__name"><a href="https://www.google.com/maps/search/?api=1&amp;query=${
+            encodeURIComponent(x.map || (x.name + " " + (x.address || "")))
+          }" target="_blank" rel="noopener">${x.name}${ico.arrow}</a></p>
+          ${x.address ? `<p class="parking__addr">${x.address}</p>` : ""}
+          ${x.note ? `<p class="parking__note">${x.note}</p>` : ""}
+        </li>`).join("")}
+      </ul>
+      <p class="parking__fine">停車場為第三方經營，費率與開放時間可能調整，請以現場標示為準。</p>
+    </div>` : ""}
     <div class="notice mt-7" data-reveal>${ico.info}<p>第一次前來找不到診所或停車位時，歡迎直接撥打 <a href="tel:${TEL}" style="color:var(--brand-deep)">${TEL_TEXT}</a>，櫃檯會為你指引。</p></div>
   </div>
 </section>
