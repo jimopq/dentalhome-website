@@ -1277,20 +1277,22 @@ a.chip:hover { border-color: var(--brand); color: var(--brand-deep); background:
   aspect-ratio: 12 / 5;
   overflow: hidden;
   background: var(--surface-sunk);
-  /* 舊站內頁 banner 的切角 */
-  -webkit-clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
+  /* 舊站內頁 banner 的切角。舊站切到 80%，但它的 banner 圖下緣是空地板、
+     左邊還留了一大塊放標語，切深了也只吃到背景。我們的圖是去字後裁緊的版本，
+     主體直接壓到下緣，照 80% 切會從臉上劃過去，所以收成 95%。 */
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
 }
 @media (max-width: 767px) {
-  .banner { -webkit-clip-path: polygon(0 0, 100% 0, 100% 93%, 0 100%); clip-path: polygon(0 0, 100% 0, 100% 93%, 0 100%); }
+  /* 舊站手機版直接取消切角，照抄 */
+  .banner { -webkit-clip-path: none; clip-path: none; }
 }
 .banner img { width: 100%; height: 100%; object-fit: cover; }
 .banner--right img { object-position: 80% center; }
 .banner--left  img { object-position: 20% center; }
-@media (max-width: 760px) {
-  /* 手機上整張 2.4 的圖太矮，裁成 16:9 讓主體大一點 */
-  .banner { aspect-ratio: 16 / 9; }
-}
+/* 手機上不另外裁。先前為了讓主體大一點改成 16:9，但圖是 2.4，
+   等於左右各砍掉一截、總共少了四分之一的畫面。舊站的做法是另外準備一張
+   2.0 的手機圖整張顯示，不是裁桌機圖；在拿到手機版裁切之前，寧可矮一點也要完整。 */
 
 /* Pages with no photograph of their own get a slim brand band instead */
 .banner--brand {
