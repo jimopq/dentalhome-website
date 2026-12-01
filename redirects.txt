@@ -1,6 +1,6 @@
 # 文心牙醫 301 轉址對應表
 # 格式： 舊路徑  新路徑
-# 共 260 篇文章。Apache 可轉為 RewriteRule，Nginx 可轉為 rewrite。
+# 共 256 篇文章。Apache 可轉為 RewriteRule，Nginx 可轉為 rewrite。
 
 /zh-tw/                 /
 /zh-tw/about            /about.html
@@ -12,12 +12,8 @@
 /zh-tw/news/list        /news.html
 /zh-tw/teeth/list       /articles.html
 
-/zh-tw/news/view-73  /article-p73.html
 /zh-tw/news/view-72-clear-aligner-attachments-guide  /article-clear-aligner-attachments-guide.html
-/zh-tw/news/view-71  /article-p71.html
 /zh-tw/news/view-70-adult-orthodontic-examination-before-treatment  /article-adult-orthodontic-examination-before-treatment.html
-/zh-tw/news/view-69  /article-p69.html
-/zh-tw/news/view-68  /article-p68.html
 /zh-tw/news/view-67-clear-aligner-cleaning-care  /article-clear-aligner-cleaning-care.html
 /zh-tw/news/view-64-deep-bite-orthodontic-evaluation  /article-deep-bite-orthodontic-evaluation.html
 /zh-tw/news/view-63-tainan-orthodontist-recommendation  /article-tainan-orthodontist-recommendation.html

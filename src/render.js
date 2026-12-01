@@ -83,6 +83,9 @@ function renderBody(src) {
 }
 
   const ARTICLES = [...data.articles]
+  /* published === false／0 的先不出現在網站上，之後改回 true 就會回來 */
+  .filter(a => a.published === undefined || a.published === null
+            || (a.published !== false && a.published !== 0))
   .map(a => Object.assign({}, a, { body: renderBody(a.body) }))
   .map(a => Object.assign(a, { chars: a.body.replace(/<[^>]+>/g, "").trim().length }))
   // 同日期時以 slug 當次要鍵，確保每次重建的順序一致
@@ -95,6 +98,21 @@ const KNOW_CATS = ["矯正知識", "牙齒衛教", "醫師專欄", "矯正案例
 const LATEST = ARTICLES.filter(a => a.kind === "news" || a.cat === "矯正知識").slice(0, 6);
 /* 分類與順序照舊站 /zh-tw/news 的 list-1 / list-2 / list-4 */
 const NEWS_CATS = ["訊息動態", "門診公告", "醫師證書"];
+const CAT_SLUG = {
+  "醫師專欄": "column", "矯正案例分享": "cases", "矯正知識": "ortho",
+  "牙齒衛教": "care", "訊息動態": "updates", "門診公告": "notice",
+  "醫師證書": "cert"
+};
+/* 整類都沒有文章時連結會是死的，所以 chips 只收還有文章的分類。
+   頁尾與索引頁共用這兩份，少一個地方就不會漏改。 */
+const KNOW_CHIPS = KNOW_CATS
+  .map(c => ({ name: c, n: KNOW.filter(a => a.cat === c).length,
+               url: `articles-${CAT_SLUG[c]}.html` }))
+  .filter(x => x.n > 0);
+const NEWS_CHIPS = NEWS_CATS
+  .map(c => ({ name: c, n: NEWS.filter(a => a.cat === c).length,
+               url: `news-${CAT_SLUG[c]}.html` }))
+  .filter(x => x.n > 0);
 const artUrl = a => `article-${a.slug}.html`;
 const fmtDate = d => d ? d.replace(/-/g, ".") : "";
 /* 舊站首頁輪播的日期是英文長格式 November 16, 2026，照抄 */
@@ -258,19 +276,14 @@ const footer = () => `<footer class="footer">
       <div>
         <p class="footer__title">牙齒知識</p>
         <ul class="footer__links">
-          <li><a href="articles-cases.html">矯正案例分享</a></li>
-          <li><a href="articles-care.html">牙齒衛教</a></li>
-          <li><a href="articles-column.html">醫師專欄</a></li>
-          <li><a href="articles-ortho.html">矯正知識</a></li>
+${KNOW_CHIPS.map(c => `          <li><a href="${c.url}">${c.name}</a></li>`).join("\n")}
           <li><a href="faq.html">常見問題</a></li>
         </ul>
       </div>
       <div>
         <p class="footer__title">最新消息</p>
         <ul class="footer__links">
-          <li><a href="news-updates.html">訊息動態</a></li>
-          <li><a href="news-notice.html">門診公告</a></li>
-          <li><a href="news-cert.html">醫師證書</a></li>
+${NEWS_CHIPS.map(c => `          <li><a href="${c.url}">${c.name}</a></li>`).join("\n")}
         </ul>
         <p class="footer__title" style="margin-top:var(--sp-5)">關於文心</p>
         <ul class="footer__links">
@@ -433,9 +446,12 @@ function schedCarousel() {
   const days = [1, 2, 3, 4, 5, 6].map(n => {
     const slots = SCHEDULE.sessions.map(se => {
       const docs = se[DAY_KEYS[n]] || [];
+      /* 這一診次這一天的註記，例如週六早診是三位醫師輪診 */
+      const note = (se.notes || {})[DAY_KEYS[n]];
       return `<div class="sched__slot"><p class="sched__time">${se.name} ${se.time}</p>`
         + (docs.length
             ? `<p class="sched__docs">${docs.map(x => `<span>${x}</span>`).join("")}</p>`
+              + (note ? `<p class="sched__note">（${note}）</p>` : "")
             : `<p class="sched__off">休診</p>`)
         + `</div>`;
     }).join("");
@@ -692,7 +708,7 @@ pages.push({
         <a class="path path--line" href="${LINE}" target="_blank" rel="noopener" data-reveal data-reveal-delay="80">
           <span class="path__icon path__icon--line"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.9 3 3 6.5 3 10.7c0 3.8 3.1 7 7.3 7.6.3.1.7.2.8.5.1.3 0 .7 0 1l-.1.8c0 .3-.2 1 .9.6s5.8-3.4 7.9-5.8c1.4-1.5 2.2-3.1 2.2-4.7C21 6.5 17.1 3 12 3Z"/></svg></span>
           <h3>官方 LINE</h3>
-          <p>想先問問題、傳照片給醫師看，走這裡最方便。想改時間、臨時需要加掛，也可以直接在 LINE 上說一聲。</p>
+          <p>想詢問，走這裡最方便。想改時間、臨時需要加掛，也可以直接在 LINE 上說一聲。</p>
           <span class="path__cta">加入好友${ico.arrow}</span>
         </a>
       </div>
@@ -1135,7 +1151,7 @@ pages.push(servicePage({
   intro: `
     <h2>什麼是隱適美隱形矯正</h2>
     <p>隱適美（Invisalign）是一套數位化的隱形矯正系統。醫師先用 3D 口掃取得你的齒列模型，在電腦中規劃每一顆牙要往哪裡移動、分幾個階段完成，接著依照這份計畫製作一系列客製化的透明牙套。</p>
-    <p>你每天配戴約 <strong>20 至 22 小時</strong>，每一副牙套配戴一到兩週後換下一副，牙齒就會沿著規劃好的路徑逐步移動。吃東西、刷牙、重要場合都可以自行取下，這是它跟傳統固定式矯正器最大的差別。</p>
+    <p>你每天配戴約 <strong>20 至 22 小時</strong>，每一副牙套配戴一到兩週後換下一副，牙齒就會沿著規劃好的路徑逐步移動。吃東西、刷牙、重要場合都可以自行取下；同時，佩戴時的疼痛度大幅減少，這是它跟傳統固定式矯正器最大的差別。</p>
     <h3>和傳統矯正器比起來</h3>
     <p>療程長度主要取決於齒列狀況的複雜度，而不是器材本身。單純的齒列擁擠，兩者時間差異通常不大；若涉及骨性問題、需要大幅度拔牙退縮，傳統矯正在某些移動類型上仍有其優勢。</p>
     <p>隱適美真正的差別在於：<strong>外觀幾乎看不出來、可自行取下清潔、沒有金屬線磨破嘴的問題、回診間隔通常較長</strong>。相對地，它非常依賴配戴的自律度，每天少戴幾小時，整個療程就會延後。</p>
@@ -1304,14 +1320,13 @@ ${pageHead("線上預約", "線上預約看診", "填寫後我們會在門診時
               <div class="options options--2">
                 ${[
                   ["invisalign", "隱適美隱形矯正", "透明牙套，想了解適不適合"],
-                  ["ortho", "齒顎矯正", "傳統矯正、兒童矯正評估"],
+                  ["ortho", "齒顎矯正", "兒童矯正或齒顎生長發育評估、成人矯正"],
                   ["implant", "人工植牙", "缺牙想了解植牙"],
                   ["denture", "假牙贋復", "牙橋、全瓷冠、活動假牙"],
                   ["general", "一般牙科／洗牙", "檢查、洗牙、補蛀牙"],
                   ["endo", "牙痛／根管治療", "正在痛，需要盡快處理"],
-                  ["perio", "牙周病治療", "刷牙流血、牙齦萎縮"],
                   ["kids", "兒童牙科", "孩子的檢查、塗氟、蛀牙"],
-                  ["whitening", "牙齒美白", "診間美白或居家美白"],
+                  ["whitening", "牙齒美白", "居家美白"],
                   ["other", "其他／不確定", "先做檢查再討論"]
                 ].map(([v, t, d]) => `
                 <label class="opt">
@@ -1446,7 +1461,7 @@ ${pageHead("線上預約", "線上預約看診", "填寫後我們會在門診時
         <div class="card" data-reveal>
           <span class="card__icon card__icon--muted">${ico.line}</span>
           <h3 style="font-size:var(--step-2)">用 LINE 直接問</h3>
-          <p>想先問問題、傳照片給醫師看，或需要更改已預約的時間，走 LINE 最快。</p>
+          <p>想詢問，或需要更改已預約的時間，走 LINE 最快。</p>
           <p class="card__foot"><a class="btn btn--line btn--sm" href="${LINE}" target="_blank" rel="noopener">加入官方 LINE</a></p>
         </div>
         <div class="card" data-reveal data-reveal-delay="80">
@@ -1833,12 +1848,6 @@ function pager(base, page, total) {
 /* ---------------------------------------------------------------- 索引頁
    「全部」與每個分類各自分頁，分類改為真實連結而非前端篩選，
    這樣每一頁都能被搜尋引擎單獨索引，也不必一次載入全部卡片。 */
-const CAT_SLUG = {
-  "醫師專欄": "column", "矯正案例分享": "cases", "矯正知識": "ortho",
-  "牙齒衛教": "care", "訊息動態": "updates", "門診公告": "notice",
-  "醫師證書": "cert"
-};
-
 function buildIndex(cfg) {
   const { base, items, title, h1, lede, eyebrow, cats, hubBase, catName, bannerKey } = cfg;
   const unit = cfg.unit || "篇";   /* 文章是「篇」，消息是「則」 */
@@ -1890,10 +1899,6 @@ ${ctaBand(cfg.ctaTitle, cfg.ctaText)}
 }
 
 /* 牙齒知識 */
-const KNOW_CHIPS = KNOW_CATS.map(c => ({
-  name: c, n: KNOW.filter(a => a.cat === c).length,
-  url: `articles-${CAT_SLUG[c]}.html`
-}));
 
 buildIndex({
   base: "articles", hubBase: "articles", items: KNOW, allCount: KNOW.length,
@@ -1922,11 +1927,6 @@ KNOW_CATS.forEach(c => {
 });
 
 /* 最新消息 */
-const NEWS_CHIPS = NEWS_CATS.map(c => ({
-  name: c, n: NEWS.filter(a => a.cat === c).length,
-  url: `news-${CAT_SLUG[c]}.html`
-}));
-
 buildIndex({
   base: "news", hubBase: "news", items: NEWS, allCount: NEWS.length, unit: "則",
   title: "最新消息", h1: "診所公告與訊息",

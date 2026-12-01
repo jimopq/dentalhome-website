@@ -32,9 +32,19 @@ const { pages, layout, ARTICLES, artUrl } = site;
 const SITE = "https://www.dentalhome.com.tw";
 
 const out = ROOT;
+const written = new Set(pages.map(p => p.slug));
 pages.forEach(p => {
   fs.writeFileSync(path.join(out, p.slug), layout(p), "utf8");
   console.log("✓ " + p.slug);
+});
+
+/* 把上一次建置留下、這次已經不該存在的頁面刪掉。
+   不然下架一篇文章之後，舊的 HTML 還留在站上被搜尋引擎索引。 */
+const stale = fs.readdirSync(out)
+  .filter(f => f.endsWith(".html") && !written.has(f));
+stale.forEach(f => {
+  fs.unlinkSync(path.join(out, f));
+  console.log("✗ 移除 " + f);
 });
 
 /* sitemap / robots / 轉址表：規則在 src/render.js，與 Worker 共用 */

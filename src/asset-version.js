@@ -1,3 +1,3 @@
 /* 由 scripts/stamp.js 產生，請勿手改。
    內容：3 個檔案的 sha256 前 10 碼。 */
-export const ASSET_V = "0ad1854964";
+export const ASSET_V = "deab5b666b";

@@ -751,6 +751,7 @@ p { text-wrap: pretty; }
 .sched__docs { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .sched__docs span { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
 .sched__docs span::before { content: "Dr."; margin-right: 3px; font-size: .72em; font-weight: 700; color: var(--brand); }
+.sched__note { margin-top: 3px; font-size: 0.8125rem; color: var(--ink-3); }
 .sched__off { margin-top: 4px; font-size: 0.875rem; color: var(--ink-3); }
 .sched__nav { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
 @media (min-width: 760px) { .sched__nav { display: none; } }
