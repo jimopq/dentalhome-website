@@ -6,5 +6,8 @@
  "cat": "醫師證書",
  "kind": "news",
  "oldPath": "/zh-tw/news/view-19",
- "body": "<div><br /> <img alt=\"衛福部家庭牙醫科專科醫師\" height=\"600\" src=\"assets/img/articles/b-e9c230a98a41.jpg\" width=\"400\" /></div>"
+ "body": "<div><br /> <img alt=\"衛福部家庭牙醫科專科醫師\" height=\"600\" src=\"assets/img/articles/b-e9c230a98a41.jpg\" width=\"400\" /></div>",
+ "cover": "assets/img/covers/c-05ee1d28c256.png",
+ "coverW": 450,
+ "coverH": 430
 }

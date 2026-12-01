@@ -1806,10 +1806,18 @@ pages.push({
 /* ---------------------------------------------------------------- 衛教文章 */
 /* 首頁 Latest news 輪播的一張卡片。
    舊站 i-news 的卡片只有圖、日期、兩行標題，沒有分類標籤也沒有摘要。 */
-function newsSlide(a, i) {
+/* 封面優先序：舊站的文章封面 → 內文第一張圖 → logo 底圖。
+   舊站封面是 450x430，跟卡片圖框的比例一致，不會被裁掉重點。 */
+function coverOf(a) {
+  if (a.cover) return { src: a.cover, w: a.coverW || 450, h: a.coverH || 430 };
   const hit = a.body.match(/src="(assets\/img\/articles\/[^"]+)"/);
-  const media = hit
-    ? `<img src="${hit[1]}" width="1000" height="625" loading="lazy" decoding="async" alt="">`
+  return hit ? { src: hit[1], w: 1000, h: 625 } : null;
+}
+
+function newsSlide(a, i) {
+  const c = coverOf(a);
+  const media = c
+    ? `<img src="${c.src}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt="">`
     : `<img class="lslide__blank" src="assets/img/logo.png" width="340" height="140" loading="lazy" decoding="async" alt="" aria-hidden="true">`;
   return `<a class="lslide" href="${artUrl(a)}" data-v="${i % 4}">
         <div class="lslide__pic">${media}</div>
@@ -1822,9 +1830,9 @@ function newsSlide(a, i) {
 
 function artCard(a, i, opt) {
   const showDesc = !opt || opt.desc !== false;
-  const hit = a.body.match(/src="(assets\/img\/articles\/[^"]+)"/);
-  const media = hit
-    ? `<div class="artcard__media"><img src="${hit[1]}" width="1000" height="625" loading="lazy" decoding="async" alt=""></div>`
+  const c = coverOf(a);
+  const media = c
+    ? `<div class="artcard__media"><img src="${c.src}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt=""></div>`
     : `<div class="artcard__media artcard__media--blank" data-v="${i % 4}"><img src="assets/img/logo.png" width="340" height="140" loading="lazy" decoding="async" alt="" aria-hidden="true"></div>`;
   return `<a class="artcard" href="${artUrl(a)}" data-cat="${a.cat}">
       ${media}

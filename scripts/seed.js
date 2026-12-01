@@ -64,15 +64,17 @@ for (const f of fs.existsSync(artDir) ? fs.readdirSync(artDir).filter((x) => x.e
   const slug = f.replace(/\.json$/, "");
   // published 沒寫就是已發布；false／0 代表暫時關閉，網站與後台都看得到這個狀態
   const pub = a.published === false || a.published === 0 ? 0 : 1;
-  say(`INSERT INTO articles (slug, kind, cat, title, seo_title, description, date, body, old_path, published)
+  say(`INSERT INTO articles (slug, kind, cat, title, seo_title, description, date, body, old_path, published, cover, cover_w, cover_h)
   VALUES (${q(slug)}, ${q(a.kind || "knowledge")}, ${q(a.cat)}, ${q(a.title)},
           ${q(a.seoTitle || "")}, ${q(a.desc || "")}, ${q(a.date || "")},
-          ${q(a.body)}, ${q(a.oldPath || "")}, ${pub})
+          ${q(a.body)}, ${q(a.oldPath || "")}, ${pub},
+          ${a.cover ? q(a.cover) : "NULL"}, ${Number(a.coverW) || "NULL"}, ${Number(a.coverH) || "NULL"})
   ON CONFLICT(slug) DO UPDATE SET
     kind=excluded.kind, cat=excluded.cat, title=excluded.title,
     seo_title=excluded.seo_title, description=excluded.description,
     date=excluded.date, body=excluded.body, old_path=excluded.old_path,
     published=excluded.published,
+    cover=excluded.cover, cover_w=excluded.cover_w, cover_h=excluded.cover_h,
     updated_at=datetime('now');`);
   artN++;
 }

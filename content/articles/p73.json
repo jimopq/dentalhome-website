@@ -7,5 +7,8 @@
  "kind": "news",
  "oldPath": "/zh-tw/news/view-73",
  "body": "<div><img alt=\"\" height=\"512\" src=\"assets/img/articles/b-8d6da6c9256d.jpg\" width=\"500\" /></div>",
- "published": false
+ "published": false,
+ "cover": "assets/img/covers/c-f34819912076.jpg",
+ "coverW": 419,
+ "coverH": 430
 }

@@ -73,7 +73,8 @@ async function loadData(env) {
     env.DB.prepare("SELECT key, value FROM settings").all(),
     env.DB.prepare("SELECT * FROM doctors ORDER BY sort_order").all(),
     env.DB.prepare(
-      "SELECT slug, kind, cat, title, seo_title, description, date, body, old_path " +
+      "SELECT slug, kind, cat, title, seo_title, description, date, body, old_path, " +
+      "cover, cover_w, cover_h " +
       "FROM articles WHERE published = 1 ORDER BY date DESC, slug").all(),
   ]);
   const s = Object.fromEntries(settings.results.map((r) => [r.key, JSON.parse(r.value)]));
@@ -87,6 +88,7 @@ async function loadData(env) {
       slug: a.slug, kind: a.kind, cat: a.cat, title: a.title,
       seoTitle: a.seo_title, desc: a.description, date: a.date,
       body: a.body, oldPath: a.old_path,
+      cover: a.cover || "", coverW: a.cover_w || 0, coverH: a.cover_h || 0,
     })),
   };
 }

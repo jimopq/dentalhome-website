@@ -550,7 +550,8 @@ p { text-wrap: pretty; }
 .artcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--brand) 32%, transparent); }
 .artcard:active { transform: translateY(-1px) scale(.995); }
 .artcard__media {
-  position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  /* 舊站的文章封面是 450x430，圖框照這個比例才不會把標題裁掉 */
+  position: relative; aspect-ratio: 450 / 430; overflow: hidden;
   background: var(--surface-sunk); border-bottom: 1px solid var(--line);
 }
 .artcard__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 620ms var(--ease-out); }

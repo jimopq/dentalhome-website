@@ -6,5 +6,8 @@
  "cat": "訊息動態",
  "kind": "news",
  "oldPath": "/zh-tw/news/view-30",
- "body": "<div><img alt=\"\" height=\"800\" src=\"assets/img/articles/b-7441e8b26c4d.jpg\" width=\"566\" /></div>"
+ "body": "<div><img alt=\"\" height=\"800\" src=\"assets/img/articles/b-7441e8b26c4d.jpg\" width=\"566\" /></div>",
+ "cover": "assets/img/covers/c-bc83459cd48e.jpg",
+ "coverW": 450,
+ "coverH": 430
 }

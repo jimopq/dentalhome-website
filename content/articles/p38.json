@@ -6,5 +6,8 @@
  "cat": "醫師證書",
  "kind": "news",
  "oldPath": "/zh-tw/news/view-38",
- "body": "<div><img alt=\"\" height=\"583\" src=\"assets/img/articles/b-c464cc72391d.jpg\" width=\"400\" /></div>"
+ "body": "<div><img alt=\"\" height=\"583\" src=\"assets/img/articles/b-c464cc72391d.jpg\" width=\"400\" /></div>",
+ "cover": "assets/img/covers/c-49721f11c202.png",
+ "coverW": 450,
+ "coverH": 430
 }
