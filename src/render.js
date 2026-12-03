@@ -453,7 +453,11 @@ function schedCarousel() {
       const docs = se[DAY_KEYS[n]] || [];
       /* 這一診次這一天的註記，例如週六早診是三位醫師輪診 */
       const note = (se.notes || {})[DAY_KEYS[n]];
-      return `<div class="sched__slot"><p class="sched__time">${se.name} ${se.time}</p>`
+      /* 診次名稱和時間分兩行：擠在同一行時窄欄會從「09:00 -」中間斷開，
+         時段的界線反而更糊。名稱做成色塊，早中晚一眼分得開。 */
+      return `<div class="sched__slot${docs.length ? "" : " is-off"}">`
+        + `<p class="sched__time"><b class="sched__sess">${se.name}</b>`
+        + `<span class="sched__hours">${se.time}</span></p>`
         + (docs.length
             ? `<p class="sched__docs">${docs.map(x => `<span>${x}</span>`).join("")}</p>`
               + (note ? `<p class="sched__note">（${note}）</p>` : "")
