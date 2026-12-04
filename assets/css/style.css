@@ -752,7 +752,7 @@ p { text-wrap: pretty; }
 .sched__slot { padding: var(--sp-3) 0; }
 .sched__slot:first-child { padding-top: 0; }
 .sched__slot:last-child { padding-bottom: 0; }
-.sched__slot + .sched__slot { border-top: 1px solid var(--line); }
+.sched__slot + .sched__slot { border-top: 2px solid var(--brand-soft); }
 .sched__slot.is-off { opacity: .62; }
 .sched__time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
 .sched__sess { padding: 2px 7px; border-radius: 999px; background: var(--brand-tint);
