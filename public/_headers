@@ -1,0 +1,20 @@
+# Cloudflare Workers 靜態資源的快取規則。
+# 預設是 max-age=0, must-revalidate——等於每次造訪都要重新問伺服器一次，
+# 全站 2000 多張圖每次都走一趟，手機用 4G 看會明顯慢。
+#
+# 注意：符合的規則會「疊加」，不是比誰精確。所以這裡的路徑必須互不重疊，
+# 否則同一個 Cache-Control 會被串成 "max-age=86400, max-age=31536000"，
+# 瀏覽器採用先出現的那個，結果和預期相反。
+# （/assets/img/covers/* 是 /assets/img/* 的子集，不能同時寫。）
+
+# 網址帶內容雜湊（?v=xxxx），改了就換網址，可以永久快取
+/assets/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 圖片有一部分檔名固定（hero1.jpg 之類），換圖要讓舊訪客看得到新的，
+# 所以收成一週。比起原本的「每次都重新驗證」已經是天壤之別。
+/assets/img/*
+  Cache-Control: public, max-age=604800

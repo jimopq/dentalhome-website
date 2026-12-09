@@ -227,6 +227,34 @@ async function api(req, env, url) {
     });
   }
 
+  /* 線上預約收件。這支不需要登入——病人就是不會有帳號的那一方。
+     同一個 IP 十分鐘內最多 5 筆，擋掉機器人灌表單。 */
+  if (p === "/api/booking" && method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const name  = String(b.name  || "").trim().slice(0, 60);
+    const phone = String(b.phone || "").trim().slice(0, 40);
+    if (!name)  return fail("請填寫姓名");
+    if (!phone) return fail("請填寫聯絡電話");
+
+    const ip = req.headers.get("cf-connecting-ip") || "";
+    if (ip) {
+      const recent = await env.DB.prepare(
+        "SELECT COUNT(*) n FROM bookings WHERE ip = ? AND created_at > datetime('now','-10 minutes')"
+      ).bind(ip).first();
+      if ((recent?.n || 0) >= 5) return fail("送出次數過多，請改用電話 06-2156600 與我們聯絡", 429);
+    }
+
+    const cut = (v, n) => String(v || "").trim().slice(0, n);
+    await env.DB.prepare(
+      "INSERT INTO bookings (name, phone, email, service, visit, date_label, date_iso, time_slot, note, ip) " +
+      "VALUES (?,?,?,?,?,?,?,?,?,?)"
+    ).bind(
+      name, phone, cut(b.email, 120), cut(b.service, 60), cut(b.visit, 20),
+      cut(b.date, 40), cut(b.dateISO, 10), cut(b.time, 40), cut(b.note, 1000), ip
+    ).run();
+    return ok();
+  }
+
   /* 以下都要登入 */
   const uid = await requireAuth(req, env);
   if (!uid) return fail("請先登入", 401);
@@ -234,6 +262,30 @@ async function api(req, env, url) {
   if (p === "/api/me") {
     const u = await env.DB.prepare("SELECT username, display_name FROM admin_users WHERE id = ?").bind(uid).first();
     return ok({ user: u });
+  }
+
+  /* 預約 */
+  if (p === "/api/bookings" && method === "GET") {
+    const st = url.searchParams.get("status") || "";
+    const sql = "SELECT id, name, phone, email, service, visit, date_label, date_iso, time_slot, note, status, created_at, handled_at FROM bookings" +
+      (st ? " WHERE status = ?" : "") + " ORDER BY created_at DESC LIMIT 300";
+    const q = env.DB.prepare(sql);
+    const { results } = await (st ? q.bind(st) : q).all();
+    const counts = await env.DB.prepare(
+      "SELECT status, COUNT(*) n FROM bookings GROUP BY status").all();
+    return ok({ items: results, counts: counts.results });
+  }
+
+  if (p.startsWith("/api/bookings/") && method === "PATCH") {
+    const id = Number(p.split("/")[3]);
+    const { status } = await req.json().catch(() => ({}));
+    if (!id) return fail("缺少預約編號");
+    if (!["new", "contacted", "done", "cancelled"].includes(status)) return fail("狀態不正確");
+    await env.DB.prepare(
+      "UPDATE bookings SET status = ?, handled_at = datetime('now'), handled_by = ? WHERE id = ?"
+    ).bind(status, uid, id).run();
+    await audit(env, uid, "update", "booking", String(id), "狀態改為 " + status);
+    return ok();
   }
 
   /* 文章 */

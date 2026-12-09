@@ -2,11 +2,11 @@
    文心牙醫 — 線上預約流程
    Three steps, no page reloads, progress survives a refresh.
 
-   ⚙️  CONNECTING A REAL BACKEND
-   This build has no server, so a completed booking is handed to the clinic
-   through LINE (message pre-composed and copied to the clipboard).
-   To post it somewhere instead, fill in ENDPOINT below — the payload is
-   already assembled as JSON in submit().  See README.md.
+   送出的去向
+   預約會 POST 到 /api/booking，由 Worker 寫進 D1 的 bookings 表，
+   櫃檯在後台「預約」分頁看得到。在這之前這裡是空字串，表單只會顯示
+   成功畫面而不送出任何東西——診所收不到，病人卻以為約好了。
+   送出失敗時才退回 LINE／電話，訊息也仍然複製到剪貼簿當備援。
    ========================================================================== */
 (function () {
   "use strict";
@@ -14,7 +14,7 @@
   var form = document.querySelector("[data-booking]");
   if (!form) return;
 
-  var ENDPOINT = "";                               // e.g. "https://formspree.io/f/xxxx"
+  var ENDPOINT = "/api/booking";                   // Worker 收件，寫進 D1 的 bookings
   var LINE_URL = "https://page.line.me/884xwoxp?openQrModal=true";
   var STORE_KEY = "wx-booking-draft";
   var HOURS = window.CLINIC_HOURS || {};
@@ -488,9 +488,15 @@
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(data)
-      }).then(finish).catch(function () {
+      }).then(function (r) {
+        if (!r.ok) throw new Error("bad status");
+        return r.json().catch(function () { return { ok: true }; });
+      }).then(function (d) {
+        if (d && d.ok === false) throw new Error(d.error || "failed");
+        finish();
+      }).catch(function () {
         if (btn) { btn.disabled = false; btn.textContent = "送出預約"; }
-        alert("送出失敗，請改用 LINE 或電話 06-2156600 與我們聯絡。");
+        alert("預約沒有送出成功。預約內容已複製到剪貼簿，請改用官方 LINE 貼給我們，或直接撥 06-2156600。");
       });
     } else {
       setTimeout(finish, 320);

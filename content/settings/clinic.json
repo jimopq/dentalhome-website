@@ -1,39 +1,40 @@
 {
- "name": "文心牙醫聯合診所",
- "nameEn": "Ven-Shin United Dental Clinic",
- "tel": "06-2156600",
- "telLink": "+88662156600",
- "address": "台南市南區大同路二段166號",
- "postalCode": "702",
- "line": "https://page.line.me/884xwoxp?openQrModal=true",
- "facebook": "https://www.facebook.com/profile.php?id=100075711318797",
- "foundingYear": "2003",
- "stats": [
-  {
-   "key": "years",
-   "label": "深耕台南在地",
-   "value": "20",
-   "unit": "+年"
-  },
-  {
-   "key": "visits",
-   "label": "累積服務人次",
-   "value": "150,000",
-   "unit": "+"
-  },
-  {
-   "key": "reviews",
-   "label": "Google 真實好評",
-   "value": "780",
-   "unit": "+則"
-  }
- ],
- "instagram": "https://www.instagram.com/venshinvenshin/",
- "parking": [
-  {
-   "name": "立德八路停車場",
-   "address": "台南市東區立德八路南側（市府資料名稱：立德臨時停車場）",
-   "map": "立德臨時停車場 台南市東區立德八路"
-  }
- ]
+  "name": "文心牙醫聯合診所",
+  "nameEn": "Ven-Shin United Dental Clinic",
+  "tel": "06-2156600",
+  "telLink": "+88662156600",
+  "address": "台南市南區大同路二段166號",
+  "postalCode": "702",
+  "line": "https://page.line.me/884xwoxp?openQrModal=true",
+  "facebook": "https://www.facebook.com/profile.php?id=100075711318797",
+  "foundingYear": "2003",
+  "gtmId": "GTM-NPMRMHRB",
+  "stats": [
+    {
+      "key": "years",
+      "label": "深耕台南在地",
+      "value": "20",
+      "unit": "+年"
+    },
+    {
+      "key": "visits",
+      "label": "累積服務人次",
+      "value": "150,000",
+      "unit": "+"
+    },
+    {
+      "key": "reviews",
+      "label": "Google 真實好評",
+      "value": "780",
+      "unit": "+則"
+    }
+  ],
+  "instagram": "https://www.instagram.com/venshinvenshin/",
+  "parking": [
+    {
+      "name": "立德八路停車場",
+      "address": "台南市東區立德八路南側（市府資料名稱：立德臨時停車場）",
+      "map": "立德臨時停車場 台南市東區立德八路"
+    }
+  ]
 }
