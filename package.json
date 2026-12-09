@@ -5,12 +5,13 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "node scripts/stamp.js && wrangler deploy",
+    "deploy": "node scripts/sync-public.js && node scripts/stamp.js && npx wrangler deploy",
     "db:local": "wrangler d1 migrations apply venshin-dental --local",
     "db:remote": "wrangler d1 migrations apply venshin-dental --remote",
     "seed": "node scripts/seed.js",
-    "build": "node scripts/stamp.js && node build.js",
-    "stamp": "node scripts/stamp.js"
+    "build": "node scripts/sync-public.js && node scripts/stamp.js && node build.js",
+    "stamp": "node scripts/stamp.js",
+    "sync": "node scripts/sync-public.js"
   },
   "devDependencies": {
     "wrangler": "^4.42.0"

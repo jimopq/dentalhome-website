@@ -434,7 +434,16 @@ p { text-wrap: pretty; }
   width: 40px; height: 4px; margin: var(--sp-3) 0 var(--sp-4);
   background: var(--line-strong); border-radius: 999px;
 }
-.sheet__body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* overflow-y:auto 會把 overflow-x 一併算成 auto，而下面的連結用負的
+   margin-inline 把點擊範圍撐到 sheet 的左右內距，於是整個選單可以被
+   橫向滑動 12px，第一個字就被推出去裁掉。這裡讓 body 自己把那 12px
+   收進padding 裡，連結的出血就落在自己的 padding box 內，沒有溢出可捲；
+   再用 clip 擋住日後任何意外的橫向溢出。 */
+.sheet__body {
+  overflow-y: auto; overflow-x: clip;
+  margin-inline: calc(var(--sp-3) * -1); padding-inline: var(--sp-3);
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
 .sheet__group + .sheet__group { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--line); }
 .sheet__title {
   font-size: var(--step--1); font-weight: 700; letter-spacing: 0.14em;
@@ -550,7 +559,8 @@ p { text-wrap: pretty; }
 .artcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--brand) 32%, transparent); }
 .artcard:active { transform: translateY(-1px) scale(.995); }
 .artcard__media {
-  position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  /* 舊站的文章封面是 450x430，圖框照這個比例才不會把標題裁掉 */
+  position: relative; aspect-ratio: 450 / 430; overflow: hidden;
   background: var(--surface-sunk); border-bottom: 1px solid var(--line);
 }
 .artcard__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 620ms var(--ease-out); }
@@ -746,11 +756,24 @@ p { text-wrap: pretty; }
 .sched__day.is-today .sched__head { background: var(--brand); color: var(--ink-on-brand); }
 .sched__dow { font-weight: 700; font-size: var(--step-1); }
 .sched__tag { font-size: 0.6875rem; font-weight: 700; letter-spacing: .08em; opacity: .85; }
-.sched__body { padding: var(--sp-4); display: grid; gap: var(--sp-4); }
-.sched__time { font-size: 0.75rem; font-weight: 700; letter-spacing: .06em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.sched__docs { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.sched__body { padding: var(--sp-4); display: grid; gap: 0; }
+/* 早、午、晚之間用細線隔開，不只靠留白；休診的那格整格淡掉 */
+.sched__slot { padding: var(--sp-3) 0; }
+.sched__slot:first-child { padding-top: 0; }
+.sched__slot:last-child { padding-bottom: 0; }
+.sched__slot + .sched__slot { border-top: 2px solid var(--brand-soft); }
+.sched__slot.is-off { opacity: .62; }
+.sched__time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.sched__sess { padding: 2px 7px; border-radius: 999px; background: var(--brand-tint);
+  color: var(--brand-deep); font-size: 0.75rem; font-weight: 700; letter-spacing: .04em; }
+.sched__hours { font-size: 0.75rem; font-weight: 700; letter-spacing: .04em;
+  color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sched__docs { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .sched__docs span { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
 .sched__docs span::before { content: "Dr."; margin-right: 3px; font-size: .72em; font-weight: 700; color: var(--brand); }
+/* 「（三位醫師輪診）」在窄欄會一字一斷，給它整行並允許在括號處換行 */
+.sched__note { margin-top: 5px; font-size: 0.8125rem; color: var(--ink-3);
+  line-height: 1.5; text-wrap: pretty; }
 .sched__off { margin-top: 4px; font-size: 0.875rem; color: var(--ink-3); }
 .sched__nav { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
 @media (min-width: 760px) { .sched__nav { display: none; } }
@@ -1275,20 +1298,22 @@ a.chip:hover { border-color: var(--brand); color: var(--brand-deep); background:
   aspect-ratio: 12 / 5;
   overflow: hidden;
   background: var(--surface-sunk);
-  /* 舊站內頁 banner 的切角 */
-  -webkit-clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
+  /* 舊站內頁 banner 的切角。舊站切到 80%，但它的 banner 圖下緣是空地板、
+     左邊還留了一大塊放標語，切深了也只吃到背景。我們的圖是去字後裁緊的版本，
+     主體直接壓到下緣，照 80% 切會從臉上劃過去，所以收成 95%。 */
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
 }
 @media (max-width: 767px) {
-  .banner { -webkit-clip-path: polygon(0 0, 100% 0, 100% 93%, 0 100%); clip-path: polygon(0 0, 100% 0, 100% 93%, 0 100%); }
+  /* 舊站手機版直接取消切角，照抄 */
+  .banner { -webkit-clip-path: none; clip-path: none; }
 }
 .banner img { width: 100%; height: 100%; object-fit: cover; }
 .banner--right img { object-position: 80% center; }
 .banner--left  img { object-position: 20% center; }
-@media (max-width: 760px) {
-  /* 手機上整張 2.4 的圖太矮，裁成 16:9 讓主體大一點 */
-  .banner { aspect-ratio: 16 / 9; }
-}
+/* 手機上不另外裁。先前為了讓主體大一點改成 16:9，但圖是 2.4，
+   等於左右各砍掉一截、總共少了四分之一的畫面。舊站的做法是另外準備一張
+   2.0 的手機圖整張顯示，不是裁桌機圖；在拿到手機版裁切之前，寧可矮一點也要完整。 */
 
 /* Pages with no photograph of their own get a slim brand band instead */
 .banner--brand {
@@ -1575,3 +1600,16 @@ body:has(.dock.is-up) { padding-bottom: 0; }
   .lnews__track { grid-auto-columns: calc((100% - var(--sp-4) * 2) / 3); }
   .lslide__ti { font-size: 20px; line-height: 30px; }
 }
+
+/* ── 聯絡頁：附近收費停車場 ─────────────────────────────── */
+.parking { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-6); background: var(--surface); }
+.parking__title { font-size: var(--step-1); margin-bottom: var(--sp-4); }
+.parking__list { list-style: none; display: grid; gap: var(--sp-4); }
+@media (min-width: 760px) { .parking__list { grid-template-columns: 1fr 1fr; gap: var(--sp-5); } }
+.parking__item { padding-left: var(--sp-4); border-left: 3px solid var(--brand); }
+.parking__name a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--brand-deep); }
+.parking__name a:hover { text-decoration: underline; }
+.parking__name svg { width: 1em; height: 1em; }
+.parking__addr { margin-top: 2px; font-size: 0.9375rem; }
+.parking__note { margin-top: 2px; font-size: 0.875rem; color: var(--ink-3); }
+.parking__fine { margin-top: var(--sp-5); font-size: 0.8125rem; color: var(--ink-3); }
