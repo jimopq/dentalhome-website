@@ -167,14 +167,49 @@ function pubBar(extra = "") {
 }
 
 /* ── 共用：JSON 設定編輯器 ── */
-async function settingPanel(key, title, hint) {
+async function settingPanel(key, title, hint, withUpload) {
   const d = await api("/api/settings/" + key);
   $("#panel").innerHTML = pubBar() +
     '<div class="card"><h2>' + esc(title) + '</h2><p class="muted">' + esc(hint) + '</p>' +
+    (withUpload ? uploadRow() : "") +
     '<textarea id="js">' + esc(JSON.stringify(d.value, null, 2)) + '</textarea>' +
     '<p class="err-msg" id="jsErr"></p>' +
     '<div class="row" style="margin-top:12px"><button class="btn" onclick="saveSetting(\\'' + key + '\\')">儲存</button>' +
     '<button class="btn btn--ghost" onclick="render()">取消</button></div></div>';
+}
+/* 設定頁的圖片上傳。文章編輯器那顆是「上傳並插進內文」，這裡要的是
+   「上傳並給我網址」——Banner 和 SEO 的圖是寫在 JSON 欄位裡的，
+   沒有內文可以插。原本這兩頁的說明寫著「請先用上面的上傳功能」，
+   但上面根本沒有這個功能，櫃檯人員只能繞到文章編輯器去拿網址。 */
+function uploadRow() {
+  return '<div class="f" style="margin-bottom:14px">' +
+    '<label>上傳圖片</label>' +
+    '<div class="row"><input type="file" id="s_img" accept="image/*">' +
+      '<button class="btn btn--ghost btn--sm" onclick="uploadForSetting()">上傳並取得網址</button></div>' +
+    '<div class="row" id="s_out" style="margin-top:8px;display:none">' +
+      '<input type="text" id="s_url" readonly style="max-width:420px">' +
+      '<button class="btn btn--ghost btn--sm" onclick="copySettingUrl()">複製網址</button></div>' +
+    '<p class="muted">上傳完會給你一段網址，貼到下面 JSON 的 "image" 欄位即可。</p></div>';
+}
+async function uploadForSetting() {
+  const f = $("#s_img").files[0];
+  if (!f) { toast("請先選擇圖片檔", true); return; }
+  const fd = new FormData(); fd.append("file", f);
+  try {
+    const r = await fetch("/api/upload", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "上傳失敗");
+    $("#s_url").value = d.url;
+    $("#s_out").style.display = "";
+    toast("上傳完成，複製網址貼到下面");
+  } catch (e) { toast(e.message, true); }
+}
+async function copySettingUrl() {
+  const el = $("#s_url");
+  if (!el || !el.value) return;
+  try { await navigator.clipboard.writeText(el.value); }
+  catch (e) { el.select(); document.execCommand("copy"); }
+  toast("網址已複製");
 }
 async function saveSetting(key) {
   let v;
@@ -277,8 +312,8 @@ async function render() {
   $("#panel").innerHTML = '<div class="card muted">載入中…</div>';
   try {
     if (TAB === "articles") return articlesPanel();
-    if (TAB === "banners")  return settingPanel("banners", "Banner 圖片", "首頁輪播（slides）與各分頁橫幅（pages）。圖片請先用上面的上傳功能取得網址。");
-    if (TAB === "seo")      return settingPanel("seo", "頁面 SEO", "各頁的搜尋標題、描述與分享預覽圖。留空則沿用系統預設值。");
+    if (TAB === "banners")  return settingPanel("banners", "Banner 圖片", "首頁輪播（slides）與各分頁橫幅（pages）。要換照片，先用下面的上傳功能取得網址。", true);
+    if (TAB === "seo")      return settingPanel("seo", "頁面 SEO", "各頁的搜尋標題、描述與分享預覽圖。留空則沿用系統預設值。", true);
     if (TAB === "schedule") return settingPanel("schedule", "門診班表", "這份同時決定首頁輪播、看診中狀態，以及 Google 顯示的營業時間。");
     if (TAB === "clinic")   return settingPanel("clinic", "診所資訊", "電話、地址、社群網址與首頁數據。改這裡全站一起更新。");
     if (TAB === "doctors")  return doctorsPanel();
