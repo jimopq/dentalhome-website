@@ -24,4 +24,4 @@ awk '/^-- 後台帳號/{f=1} f' scripts/seed.sql > "$TMP/admin.sql"
 grep -q 'INSERT INTO admin_users' "$TMP/admin.sql" || { echo "產生失敗，已取消。"; exit 1; }
 
 npx wrangler d1 execute venshin-dental "$TARGET" --file="$TMP/admin.sql" >/dev/null
-echo "✓ 帳號「$U」已建立／更新（$TARGET）"
+echo "✓ 帳號「${U}」已建立／更新（${TARGET}）"
