@@ -104,6 +104,14 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
 
+    /* 裸網域一律 301 到 www。全站的 canonical、sitemap、og:url 都寫 www，
+       兩個網域各自回同一份內容會被 Google 當成重複內容。
+       workers.dev 與本機不受影響。 */
+    if (url.hostname === "dentalhome.com.tw") {
+      url.hostname = "www.dentalhome.com.tw";
+      return Response.redirect(url.toString(), 301);
+    }
+
     try {
       if (p.startsWith("/api/")) return await api(req, env, url);
       if (p === "/admin" || p === "/admin/") return await adminPage(req, env);
