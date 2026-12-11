@@ -3,10 +3,11 @@
    Three steps, no page reloads, progress survives a refresh.
 
    送出的去向
-   預約會 POST 到 /api/booking，由 Worker 寫進 D1 的 bookings 表，
-   櫃檯在後台「預約」分頁看得到。在這之前這裡是空字串，表單只會顯示
-   成功畫面而不送出任何東西——診所收不到，病人卻以為約好了。
-   送出失敗時才退回 LINE／電話，訊息也仍然複製到剪貼簿當備援。
+   預約不進任何資料庫，直接進診所的官方 LINE。按下送出會開啟 LINE 與
+   官方帳號的對話、預約內容已經替病人填好，病人只要在 LINE 裡按送出。
+   所以「表單送出」還不等於「約好了」——完成畫面必須把這件事講清楚，
+   不然病人以為約好了，櫃檯卻什麼也沒收到。
+   內容同時複製到剪貼簿，LINE 沒自動開起來也還能直接貼上。
    ========================================================================== */
 (function () {
   "use strict";
@@ -14,8 +15,10 @@
   var form = document.querySelector("[data-booking]");
   if (!form) return;
 
-  var ENDPOINT = "/api/booking";                   // Worker 收件，寫進 D1 的 bookings
-  var LINE_URL = "https://page.line.me/884xwoxp?openQrModal=true";
+  // 網址由後台「診所資訊」的 line 欄位帶進來，改後台就會一起改
+  var LINE_URL = window.CLINIC_LINE || "https://page.line.me/884xwoxp?openQrModal=true";
+  // 官方帳號 ID 從同一個網址取，兩邊不會各走各的
+  var OA_ID = (LINE_URL.match(/page\.line\.me\/@?([A-Za-z0-9_-]+)/) || [])[1] || "";
   var STORE_KEY = "wx-booking-draft";
   var HOURS = window.CLINIC_HOURS || {};
   var Spring = window.WX && window.WX.Spring;
@@ -446,61 +449,54 @@
     ].filter(Boolean).join("\n");
   }
 
+  /* oaMessage 是 LINE 官方的連結格式：開啟與官方帳號的對話，並把訊息
+     預先填進輸入框。病人只要按 LINE 自己的送出鍵。手機會直接跳 App，
+     電腦有裝 LINE 也會跳。沒裝的話開不起來，所以剪貼簿那條路要留著。 */
+  function oaMessageURL(text) {
+    if (!OA_ID) return "";
+    return "https://line.me/R/oaMessage/%40" + OA_ID + "/?" + encodeURIComponent(text);
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!validateStep(current)) return;
 
     var data = collect();
     var message = buildMessage(data);
-    var btn = form.querySelector("[data-submit]");
-    if (btn) { btn.disabled = true; btn.textContent = "處理中…"; }
+    var oaURL = oaMessageURL(message);
 
-    var finish = function () {
-      try { sessionStorage.removeItem(STORE_KEY); } catch (err) {}
-      var done = form.querySelector("[data-done]");
-      var steps = form.querySelector("[data-steps]");
-      var progress = form.querySelector("[data-progress]");
-      if (done && steps) {
-        steps.hidden = true;
-        if (progress) progress.hidden = true;
-        done.hidden = false;
-        var when = done.querySelector("[data-done-when]");
-        if (when) when.textContent = data.date + " " + data.time;
-        var copy = done.querySelector("[data-copy-target]");
-        if (copy) copy.textContent = message;
-        done.setAttribute("tabindex", "-1");
-        done.focus({ preventScroll: true });
-        window.scrollTo({
-          top: form.getBoundingClientRect().top + window.scrollY - 100,
-          behavior: reduceMotion.matches ? "auto" : "smooth"
-        });
-      }
-      announce("預約資料已送出");
-    };
-
-    // Copy the request so the patient can paste it straight into LINE
+    // 先進剪貼簿：LINE 開不起來，病人也還能自己貼上
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(message).catch(function () {});
     }
 
-    if (ENDPOINT) {
-      fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data)
-      }).then(function (r) {
-        if (!r.ok) throw new Error("bad status");
-        return r.json().catch(function () { return { ok: true }; });
-      }).then(function (d) {
-        if (d && d.ok === false) throw new Error(d.error || "failed");
-        finish();
-      }).catch(function () {
-        if (btn) { btn.disabled = false; btn.textContent = "送出預約"; }
-        alert("預約沒有送出成功。預約內容已複製到剪貼簿，請改用官方 LINE 貼給我們，或直接撥 06-2156600。");
+    // 這行還在使用者的點擊事件裡，所以不會被當成彈出廣告擋掉
+    if (oaURL) window.open(oaURL, "_blank", "noopener");
+
+    try { sessionStorage.removeItem(STORE_KEY); } catch (err) {}
+
+    var done = form.querySelector("[data-done]");
+    var steps = form.querySelector("[data-steps]");
+    var progress = form.querySelector("[data-progress]");
+    if (done && steps) {
+      steps.hidden = true;
+      if (progress) progress.hidden = true;
+      done.hidden = false;
+      var when = done.querySelector("[data-done-when]");
+      if (when) when.textContent = data.date + " " + data.time;
+      var copy = done.querySelector("[data-copy-target]");
+      if (copy) copy.textContent = message;
+      // 完成畫面的按鈕指向同一個預填連結，而不是單純的加好友頁
+      var link = done.querySelector("[data-line-link]");
+      if (link && oaURL) link.setAttribute("href", oaURL);
+      done.setAttribute("tabindex", "-1");
+      done.focus({ preventScroll: true });
+      window.scrollTo({
+        top: form.getBoundingClientRect().top + window.scrollY - 100,
+        behavior: reduceMotion.matches ? "auto" : "smooth"
       });
-    } else {
-      setTimeout(finish, 320);
     }
+    announce("請在官方 LINE 按送出，預約才算完成");
   });
 
   /* Copy-again button on the confirmation screen */

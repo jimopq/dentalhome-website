@@ -723,7 +723,7 @@ pages.push({
         <a class="path path--primary" href="booking.html" data-reveal>
           <span class="path__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span>
           <h3>線上預約</h3>
-          <p>選療程、挑時段、留資料，約 60 秒完成。24 小時都能送出，送出後我們會在門診時間內與你確認。</p>
+          <p>選療程、挑時段、留資料，約 60 秒完成。填好直接用官方 LINE 送出，24 小時都可以。</p>
           <span class="path__cta">開始預約<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
 
@@ -1304,12 +1304,13 @@ pages.push(servicePage({
 pages.push({
   slug: "booking.html",
   title: "線上預約｜台南牙醫｜60 秒完成預約｜文心牙醫聯合診所",
-  desc: "文心牙醫線上預約系統，選擇療程、挑選時段、填寫資料三步驟完成，24 小時皆可送出。也可透過官方 LINE 或電話 ${TEL_TEXT} 預約。",
+  desc: "文心牙醫線上預約，選擇療程、挑選時段、填寫資料三步驟完成，直接透過官方 LINE 送出，24 小時皆可。也可電話 ${TEL_TEXT} 預約。",
   keywords: "台南牙醫預約,線上預約牙醫,台南牙科掛號,文心牙醫預約",
   crumbs: [C.home, { name: "線上預約", url: "booking.html" }],
-  scripts: `<script src="assets/js/booking.js?v=${ASSET_V}" defer></script>`,
+  scripts: `<script>window.CLINIC_LINE=${JSON.stringify(LINE)}</script>
+<script src="assets/js/booking.js?v=${ASSET_V}" defer></script>`,
   body: `
-${pageHead("線上預約", "線上預約看診", "填寫後我們會在門診時間內，以電話或 LINE 與您確認看診時間。", [C.home, { name: "線上預約", url: "booking.html" }], "booking.html")}
+${pageHead("線上預約", "線上預約看診", "三步驟填完，會帶著您的預約內容開啟官方 LINE，您在 LINE 按送出即完成。", [C.home, { name: "線上預約", url: "booking.html" }], "booking.html")}
 
 <section class="section">
   <div class="shell">
@@ -1403,7 +1404,7 @@ ${pageHead("線上預約", "線上預約看診", "填寫後我們會在門診時
           <!-- STEP 3 -->
           <section class="step-pane" aria-label="第三步：填寫資料">
             <h2 style="font-size:var(--step-3)">請留下聯絡方式</h2>
-            <p class="muted mt-4">我們會在門診時間內與你聯絡確認。</p>
+            <p class="muted mt-4">填好後會帶著這些內容開啟官方 LINE，你在 LINE 按送出，櫃檯就會收到。</p>
 
             <div class="summary mt-6">
               <dl>
@@ -1448,17 +1449,17 @@ ${pageHead("線上預約", "線上預約看診", "填寫後我們會在門診時
 
             <div class="form-nav">
               <button class="btn btn--ghost btn--lg" type="button" data-prev>上一步</button>
-              <button class="btn btn--primary btn--lg" type="submit" data-submit>送出預約</button>
+              <button class="btn btn--primary btn--lg" type="submit" data-submit>用官方 LINE 送出</button>
             </div>
           </section>
         </div>
 
         <!-- 完成 -->
         <div class="booking-done" data-done hidden>
-          <span class="booking-done__mark">${ico.check}</span>
-          <h2>預約資料已送出</h2>
+          <span class="booking-done__mark">${ico.line}</span>
+          <h2>最後一步：在 LINE 按送出</h2>
           <p class="lede mt-4">你選擇的時段是<br><strong data-done-when></strong></p>
-          <p class="muted mt-4">我們會在門診時間內以電話或 LINE 與你確認。<br>為了加快確認速度，建議你把預約內容貼給我們的官方 LINE。</p>
+          <p class="muted mt-4">官方 LINE 已經開啟，預約內容也替你填好了，<strong>請在 LINE 裡按送出</strong>，櫃檯才會收到。<br>沒有自動開啟的話，內容已經複製好了，點下面的按鈕再貼上就可以。</p>
 
           <div class="summary mt-6" style="text-align:left">
             <p class="small muted" style="margin-bottom:var(--sp-3)">預約內容（已複製到剪貼簿）</p>
@@ -1466,9 +1467,10 @@ ${pageHead("線上預約", "線上預約看診", "填寫後我們會在門診時
           </div>
 
           <div class="btn-row btn-row--center mt-6">
-            <a class="btn btn--line btn--lg" data-line-link href="${LINE}" target="_blank" rel="noopener">${ico.line} 貼到官方 LINE</a>
+            <a class="btn btn--line btn--lg" data-line-link href="${LINE}" target="_blank" rel="noopener">${ico.line} 開啟官方 LINE 送出</a>
             <button class="btn btn--ghost btn--lg" type="button" data-copy>再複製一次</button>
           </div>
+          <p class="muted small mt-6">不方便用 LINE？直接撥 <a href="tel:${TEL}" style="color:var(--brand-deep)">${TEL_TEXT}</a>，門診時間內都有專人接聽。</p>
           <p class="mt-6"><a class="link-arrow" href="index.html">回到首頁 ${ico.arrow}</a></p>
         </div>
       </form>

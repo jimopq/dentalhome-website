@@ -97,8 +97,7 @@ export const adminHTML = `<!DOCTYPE html>
   <header>
     <b>文心牙醫 後台</b>
     <nav>
-      <button data-tab="bookings" aria-current="page">預約</button>
-      <button data-tab="articles">文章</button>
+      <button data-tab="articles" aria-current="page">文章</button>
       <button data-tab="banners">Banner</button>
       <button data-tab="seo">SEO</button>
       <button data-tab="schedule">門診班表</button>
@@ -117,7 +116,7 @@ export const adminHTML = `<!DOCTYPE html>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-let TAB = "bookings";
+let TAB = "articles";
 
 function toast(msg, bad) {
   const t = $("#toast"); t.textContent = msg; t.classList.toggle("err", !!bad);
@@ -219,56 +218,8 @@ async function saveSetting(key) {
   catch (e) { toast(e.message, true); }
 }
 
-/* ── 預約 ── */
-/* 櫃檯每天第一件事是看有沒有新預約，所以放第一個分頁，也當預設頁。
-   狀態只有四種，按鈕直接改，不做額外的編輯畫面：櫃檯要的是快速掃過
-   一排電話然後打出去，不是填表。 */
-let BQ = "new";
-const BK_LABEL = { new: "待處理", contacted: "已聯絡", done: "已完成", cancelled: "已取消" };
-
-async function bookingsPanel() {
-  const d = await api("/api/bookings?" + new URLSearchParams({ status: BQ }));
-  const cnt = {};
-  (d.counts || []).forEach(c => { cnt[c.status] = c.n; });
-
-  const tabs = ["new", "contacted", "done", "cancelled"].map(k =>
-    '<button class="btn btn--sm ' + (BQ === k ? "" : "btn--ghost") + '" onclick="setBQ(\'' + k + '\')">' +
-    BK_LABEL[k] + (cnt[k] ? "（" + cnt[k] + "）" : "") + '</button>').join(" ");
-
-  const rows = (d.items || []).map(b => {
-    const when = [b.date_label, b.time_slot].filter(Boolean).join(" ") || "—";
-    const acts = ["new", "contacted", "done", "cancelled"].filter(k => k !== b.status)
-      .map(k => '<button class="btn btn--ghost btn--sm" onclick="setBookStatus(' + b.id + ',\'' + k + '\')">' +
-        BK_LABEL[k] + '</button>').join(" ");
-    return '<div class="card" style="margin-bottom:10px">' +
-      '<div class="row" style="justify-content:space-between;align-items:flex-start">' +
-        '<div><b style="font-size:1.05rem">' + esc(b.name) + '</b>' +
-          ' <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a>' +
-          (b.email ? ' <span class="muted">' + esc(b.email) + '</span>' : "") +
-        '<p class="muted" style="margin-top:4px">' +
-          esc([b.service, b.visit].filter(Boolean).join("　")) + '</p>' +
-        '<p style="margin-top:4px">希望時段：<b>' + esc(when) + '</b></p>' +
-        (b.note ? '<p class="muted" style="margin-top:4px">備註：' + esc(b.note) + '</p>' : "") +
-        '</div>' +
-        '<div style="text-align:right;white-space:nowrap">' +
-          '<p class="muted">' + esc(b.created_at) + '</p>' +
-          '<div class="row" style="margin-top:6px;justify-content:flex-end">' + acts + '</div>' +
-        '</div>' +
-      '</div></div>';
-  }).join("");
-
-  $("#panel").innerHTML =
-    '<div class="card"><div class="row">' + tabs + '</div>' +
-    '<p class="muted" style="margin-top:10px">病人從線上預約送出的資料。按電話可直接撥號。' +
-    '處理完記得改狀態，待處理清單才不會越積越長。</p></div>' +
-    (rows || '<div class="card muted">目前沒有' + BK_LABEL[BQ] + '的預約。</div>');
-}
-function setBQ(k) { BQ = k; bookingsPanel(); }
-async function setBookStatus(id, status) {
-  try { await api("/api/bookings/" + id, { method: "PATCH", body: JSON.stringify({ status }) });
-    toast("已更新"); bookingsPanel(); }
-  catch (e) { toast(e.message, true); }
-}
+/* 預約不在後台。病人送出的預約會直接進診所的官方 LINE，
+   櫃檯在 LINE 裡回覆就好，不必再開一個地方看。 */
 
 /* ── 文章 ── */
 let AQ = "", AKIND = "";
@@ -363,7 +314,6 @@ async function delArticle(slug) {
 async function render() {
   $("#panel").innerHTML = '<div class="card muted">載入中…</div>';
   try {
-    if (TAB === "bookings") return bookingsPanel();
     if (TAB === "articles") return articlesPanel();
     if (TAB === "banners")  return settingPanel("banners", "Banner 圖片", "首頁輪播（slides）與各分頁橫幅（pages）。要換照片，先用下面的上傳功能取得網址。", true);
     if (TAB === "seo")      return settingPanel("seo", "頁面 SEO", "各頁的搜尋標題、描述與分享預覽圖。留空則沿用系統預設值。", true);
